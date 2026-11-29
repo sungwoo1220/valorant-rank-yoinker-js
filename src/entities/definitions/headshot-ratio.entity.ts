@@ -1,8 +1,10 @@
 import { ValorantApi } from "~/api";
 import { definePlayerEntity } from "~/entities/types/player-entity.interface";
+import { COMPETITIVE_PAGE_SIZE } from "~/shared/constants";
 import { inject } from "~/shared/dependencies";
+import { pooledHeadshotRatio } from "~/table/briefing/stats";
 
-/** @RequestFactor 1 */
+/** @RequestFactor 3 */
 export const HeadshotRatioEntity = definePlayerEntity({
   id: "headshot-ratio",
   hooks: {
@@ -11,20 +13,21 @@ export const HeadshotRatioEntity = definePlayerEntity({
 
       const history = await api.core.getCompetitiveUpdates(player.Subject, {
         queue: "competitive",
+        startIndex: 0,
+        endIndex: COMPETITIVE_PAGE_SIZE,
       });
 
-      const lastMatchId = history.Matches[0]?.MatchID;
-
-      if (!lastMatchId) {
-        return;
+      const shots = [];
+      for (const { MatchID } of history.Matches.slice(0, 3)) {
+        try {
+          const details = await api.core.getMatchDetails(MatchID);
+          shots.push(api.helpers.getShotCounts(details, player.Subject));
+        } catch (e) {
+          // skip unreadable match
+        }
       }
 
-      try {
-        const lastMatchDetails = await api.core.getMatchDetails(lastMatchId);
-        return api.helpers.getHeadshotRatio(lastMatchDetails, player.Subject);
-      } catch (e) {
-        return;
-      }
+      return pooledHeadshotRatio(shots);
     },
   },
 });

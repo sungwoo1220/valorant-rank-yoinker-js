@@ -13,8 +13,8 @@ import { MatchDetails } from "../types";
 const CACHE_PATH = "matches";
 
 /* Single match details is around 1MB */
-const MEM_CACHE_LIMIT = 10;
-const FILE_CACHE_LIMIT = 20;
+const MEM_CACHE_LIMIT = 30;
+const FILE_CACHE_LIMIT = 60;
 
 type MatchId = string;
 

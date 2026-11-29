@@ -1,12 +1,14 @@
+import type { ShotCount } from "~/table/briefing/stats";
+
 import type { ValorantApi } from "..";
 import type { MatchDetails } from "../types";
 
-export function getHeadshotRatio(
+export function getShotCounts(
   this: ValorantApi,
   matchDetails: MatchDetails,
   puuid: string,
-): number {
-  let totalShots = 0;
+): ShotCount {
+  let total = 0;
   let headshots = 0;
 
   matchDetails.roundResults?.forEach(roundResult => {
@@ -15,13 +17,13 @@ export function getHeadshotRatio(
     );
     if (playerStat) {
       playerStat.damage.forEach(d => {
-        totalShots += d.legshots + d.bodyshots + d.headshots;
+        total += d.legshots + d.bodyshots + d.headshots;
         headshots += d.headshots;
       });
     }
   });
 
-  return totalShots > 0 ? headshots / totalShots : 0;
+  return { headshots, total };
 }
 
 export function getKillDeathRatio(
