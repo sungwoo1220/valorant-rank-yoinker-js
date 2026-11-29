@@ -1,5 +1,6 @@
 import { ValorantApi } from "~/api";
 import { definePlayerEntity } from "~/entities/types/player-entity.interface";
+import { COMPETITIVE_PAGE0 } from "~/shared/constants";
 import { inject } from "~/shared/dependencies";
 import { isFulfilled } from "~/utils/promise";
 
@@ -12,9 +13,10 @@ export const MatchesEntity = definePlayerEntity({
     onState: async ({ player, config }) => {
       const api = inject(ValorantApi);
 
-      const history = await api.core.getCompetitiveUpdates(player.Subject, {
-        queue: "competitive",
-      });
+      const history = await api.core.getCompetitiveUpdates(
+        player.Subject,
+        COMPETITIVE_PAGE0,
+      );
 
       const responses = await Promise.allSettled(
         history.Matches.slice(0, config.count || DEFAULT_COUNT)

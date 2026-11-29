@@ -106,7 +106,12 @@ export class Table {
     this.clear();
 
     this.#data = data;
-    await this.pluginManager.exec();
+    try {
+      await this.pluginManager.exec();
+    } catch (e) {
+      this.spinner.stop();
+      throw e;
+    }
     this.print();
 
     const callbacks = this.#afterPrint;

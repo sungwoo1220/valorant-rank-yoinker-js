@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
-import YAML, { type Document } from "yaml";
+import YAML, { type Document, isMap, isScalar } from "yaml";
 
 import { CONFIG_FILE_PATH } from "~/shared/constants";
 import { CONFIG_FILE_CONTENT } from "~/shared/files/config.file";
@@ -45,7 +45,18 @@ function plugin(doc: Document, id: string): unknown {
 export function togglePlugin(doc: Document, id: string) {
   const fallback = isOn(DEFAULTS[id]) ? DEFAULTS[id] : true;
   const next = isOn(plugin(doc, id)) ? false : fallback;
-  doc.setIn(["plugins", id], doc.createNode(next));
+  const plugins = doc.get("plugins", true);
+  const at = isMap(plugins)
+    ? plugins.items.findIndex(
+        p => isScalar(p.key) && p.key.value === "player-headshot",
+      )
+    : -1;
+  // column order follows key order: a new key goes next to its neighbour, not last
+  if (isMap(plugins) && at >= 0 && !plugins.has(id)) {
+    plugins.items.splice(at + 1, 0, doc.createPair(id, next));
+  } else {
+    doc.setIn(["plugins", id], doc.createNode(next));
+  }
 }
 
 /** Setting an option on a disabled plugin turns it on with its defaults. */

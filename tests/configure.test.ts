@@ -15,6 +15,18 @@ describe("configure", () => {
     expect(doc.toJS().plugins["player-rank"]).toEqual({ style: "long" });
   });
 
+  it("inserts a missing team-briefing right after player-headshot", () => {
+    const doc = YAML.parseDocument(
+      CONFIG_FILE_CONTENT.replace(/^ *team-briefing:.*$/m, ""),
+    );
+    expect(doc.toJS().plugins["team-briefing"]).toBeUndefined();
+    togglePlugin(doc, "team-briefing");
+    const keys = Object.keys(doc.toJS().plugins);
+    expect(keys.indexOf("team-briefing")).toBe(
+      keys.indexOf("player-headshot") + 1,
+    );
+  });
+
   it("turns a default-off plugin on as true", () => {
     const doc = load();
     togglePlugin(doc, "player-headshot");

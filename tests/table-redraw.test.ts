@@ -40,6 +40,21 @@ describe("Table redraw", () => {
     vi.restoreAllMocks();
   });
 
+  it("stops the spinner and rejects when a redraw throws", async () => {
+    const spinner = {
+      isSpinning: false,
+      start: vi.fn(() => void (spinner.isSpinning = true)),
+      stop: vi.fn(() => void (spinner.isSpinning = false)),
+    };
+    register("GLOBAL_SPINNER", spinner as any);
+    const t = makeTable();
+    await t.display(menuData);
+    t.pluginManager.exec = vi.fn(async () => {
+      throw new Error("boom");
+    });
+    await expect(t.requestRedraw(t.generation)).rejects.toThrow("boom");
+    expect(spinner.isSpinning).toBe(false);
+  });
   it("redraws once with the same data when generation matches", async () => {
     const t = makeTable();
     await t.display(menuData);

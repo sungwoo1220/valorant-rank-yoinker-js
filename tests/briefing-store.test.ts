@@ -77,6 +77,40 @@ describe("BriefingStore", () => {
     await store.fetch(["P1"]);
     expect(store.get("P1")).toEqual({ roles: [], matches: [], shots: [] });
   });
+  describe("failure ttl", () => {
+    const FAIL_MS = 30_000;
+    const alive = async (src: BriefingSource, at: number) => {
+      vi.useFakeTimers();
+      const store = new BriefingStore(src);
+      await store.fetch(["P1"]);
+      vi.advanceTimersByTime(at);
+      const got = store.get("P1");
+      vi.useRealTimers();
+      return got;
+    };
+    it("expires a failed first page after the short ttl", async () => {
+      const src = fakeSource({ pages: 3, failPage: 1 });
+      expect(await alive(src, FAIL_MS - 1)).toBeDefined();
+      expect(await alive(src, FAIL_MS + 1)).toBeUndefined();
+    });
+    it("expires when every match detail fails", async () => {
+      const src = fakeSource({ pages: 1 });
+      src.getMatchDetails = async () => {
+        throw new Error("fail");
+      };
+      expect(await alive(src, FAIL_MS + 1)).toBeUndefined();
+    });
+    it("keeps a successful entry for the normal ttl", async () => {
+      expect(
+        await alive(fakeSource({ pages: 1 }), FAIL_MS + 1),
+      ).toBeDefined();
+    });
+    it("keeps an empty-history entry for the normal ttl", async () => {
+      expect(
+        await alive(fakeSource({ pages: 0 }), FAIL_MS + 1),
+      ).toBeDefined();
+    });
+  });
   it("does not fetch the same player twice at once", async () => {
     const src = fakeSource({ pages: 1 });
     const store = new BriefingStore(src);

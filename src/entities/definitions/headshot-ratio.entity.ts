@@ -1,6 +1,6 @@
 import { ValorantApi } from "~/api";
 import { definePlayerEntity } from "~/entities/types/player-entity.interface";
-import { COMPETITIVE_PAGE_SIZE } from "~/shared/constants";
+import { COMPETITIVE_PAGE0 } from "~/shared/constants";
 import { inject } from "~/shared/dependencies";
 import { pooledHeadshotRatio } from "~/table/briefing/stats";
 
@@ -11,11 +11,10 @@ export const HeadshotRatioEntity = definePlayerEntity({
     onState: async ({ player }) => {
       const api = inject(ValorantApi);
 
-      const history = await api.core.getCompetitiveUpdates(player.Subject, {
-        queue: "competitive",
-        startIndex: 0,
-        endIndex: COMPETITIVE_PAGE_SIZE,
-      });
+      const history = await api.core.getCompetitiveUpdates(
+        player.Subject,
+        COMPETITIVE_PAGE0,
+      );
 
       const shots = [];
       for (const { MatchID } of history.Matches.slice(0, 3)) {

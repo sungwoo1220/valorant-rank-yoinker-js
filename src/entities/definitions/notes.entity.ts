@@ -7,6 +7,7 @@ import { db } from "~/db";
 import { allyRecords, enemyRecords, recentMatches } from "~/db/schema";
 import { limitRows, stageLastPlayed, syncLastPlayed } from "~/db/utils";
 import { definePlayerEntity } from "~/entities/types/player-entity.interface";
+import { COMPETITIVE_PAGE0 } from "~/shared/constants";
 import { inject } from "~/shared/dependencies";
 import { InGamePlayerData } from "~/shared/services/helpers/player-data";
 import { PresenceService } from "~/shared/services/presence.service";
@@ -84,9 +85,10 @@ async function saveRecords() {
   const api = inject(ValorantApi);
   const puuid = api.puuid;
 
-  const history = await api.core.getCompetitiveUpdates(puuid, {
-    queue: "competitive",
-  });
+  const history = await api.core.getCompetitiveUpdates(
+    puuid,
+    COMPETITIVE_PAGE0,
+  );
 
   const match = history.Matches[0];
   if (!match) {

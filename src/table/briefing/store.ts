@@ -1,12 +1,14 @@
 import { ValorantApi } from "~/api";
 import type { MatchDetails } from "~/api/types";
-import { COMPETITIVE_PAGE_SIZE } from "~/shared/constants";
+import { COMPETITIVE_PAGE0, COMPETITIVE_PAGE_SIZE } from "~/shared/constants";
 import { inject } from "~/shared/dependencies";
 
 import { type CompMatch, ROLE_KO, type RoleKo, type ShotCount } from "./stats";
 
 const PAGES = 3;
 const DETAIL_MATCHES = 3;
+// failed loads (shown as "-") are retried sooner than good ones
+const FAILED_TTL_MS = 30_000;
 
 export type PlayerBriefing = {
   roles: RoleKo[];
@@ -25,7 +27,10 @@ export type BriefingSource = {
 };
 
 export class BriefingStore {
-  #memo = new Map<string, { at: number; value: PlayerBriefing }>();
+  #memo = new Map<
+    string,
+    { at: number; value: PlayerBriefing; failed: boolean }
+  >();
   #inflight = new Map<string, Promise<void>>();
 
   constructor(
@@ -36,7 +41,7 @@ export class BriefingStore {
   get(puuid: string): PlayerBriefing | undefined {
     const entry = this.#memo.get(puuid);
     if (!entry) return undefined;
-    if (Date.now() - entry.at > this.ttlMs) {
+    if (Date.now() - entry.at > (entry.failed ? FAILED_TTL_MS : this.ttlMs)) {
       this.#memo.delete(puuid);
       return undefined;
     }
@@ -51,8 +56,8 @@ export class BriefingStore {
     let p = this.#inflight.get(puuid);
     if (!p) {
       p = this.#load(puuid)
-        .then(value => {
-          this.#memo.set(puuid, { at: Date.now(), value });
+        .then(({ value, failed }) => {
+          this.#memo.set(puuid, { at: Date.now(), value, failed });
         })
         .finally(() => this.#inflight.delete(puuid));
       this.#inflight.set(puuid, p);
@@ -60,21 +65,29 @@ export class BriefingStore {
     return p;
   }
 
-  async #load(puuid: string): Promise<PlayerBriefing> {
+  async #load(
+    puuid: string,
+  ): Promise<{ value: PlayerBriefing; failed: boolean }> {
     const pages = await Promise.all(
       Array.from({ length: PAGES }, (_, i) =>
         this.source
-          .getCompetitiveUpdates(puuid, {
-            queue: "competitive",
-            startIndex: i * COMPETITIVE_PAGE_SIZE,
-            endIndex: (i + 1) * COMPETITIVE_PAGE_SIZE,
-          })
+          .getCompetitiveUpdates(
+            puuid,
+            i === 0
+              ? COMPETITIVE_PAGE0
+              : {
+                  queue: "competitive",
+                  startIndex: i * COMPETITIVE_PAGE_SIZE,
+                  endIndex: (i + 1) * COMPETITIVE_PAGE_SIZE,
+                },
+          )
           .then(r => r.Matches)
           .catch(() => undefined),
       ),
     );
     // first page failed: later pages would skew "recent 3" and leave a gap
-    if (!pages[0]) return { roles: [], matches: [], shots: [] };
+    if (!pages[0])
+      return { value: { roles: [], matches: [], shots: [] }, failed: true };
     const all = pages.flatMap(p => p ?? []);
     const result: PlayerBriefing = {
       roles: [],
@@ -88,7 +101,9 @@ export class BriefingStore {
       shots: [],
     };
 
-    for (const { MatchID } of all.slice(0, DETAIL_MATCHES)) {
+    const recent = all.slice(0, DETAIL_MATCHES);
+    let detailFailures = 0;
+    for (const { MatchID } of recent) {
       try {
         const details = await this.source.getMatchDetails(MatchID);
         result.shots.push(this.source.getShotCounts(details, puuid));
@@ -101,9 +116,13 @@ export class BriefingStore {
         if (role) result.roles.push(role);
       } catch {
         // skip a match whose details cannot be loaded
+        detailFailures++;
       }
     }
-    return result;
+    return {
+      value: result,
+      failed: recent.length > 0 && detailFailures === recent.length,
+    };
   }
 }
 
