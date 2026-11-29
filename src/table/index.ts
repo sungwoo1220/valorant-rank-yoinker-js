@@ -54,13 +54,16 @@ export class Table {
   // Lines printed between the title and the table. Cleared on every draw.
   summary: string[] = [];
 
-  #generation = 0;
+  #latest = 0; // bumped on every display() call
+  #current = 0; // generation of the draw in progress / last drawn
+  #redrawn = -1;
   #lastData: GameData | null = null;
   #queue: Promise<void> = Promise.resolve();
   #afterPrint: (() => void)[] = [];
 
+  /** Generation of the draw in progress. A redraw keeps the same generation. */
   get generation() {
-    return this.#generation;
+    return this.#current;
   }
 
   // Draws are chained so a redraw never interleaves with a display.
@@ -71,14 +74,21 @@ export class Table {
   }
 
   display(data: GameData) {
-    this.#generation++;
-    return this.#enqueue(() => this.#draw(data));
+    const gen = ++this.#latest;
+    return this.#enqueue(() => {
+      this.#current = gen;
+      return this.#draw(data);
+    });
   }
 
-  /** Redraws the last data, only if no newer display() was requested since `generation`. */
+  /** Redraws the last data once per generation, only if no newer display() was requested since. */
   requestRedraw(generation: number) {
+    if (generation !== this.#latest || generation === this.#redrawn) {
+      return Promise.resolve();
+    }
+    this.#redrawn = generation;
     return this.#enqueue(async () => {
-      if (generation === this.#generation && this.#lastData) {
+      if (generation === this.#latest && this.#lastData) {
         await this.#draw(this.#lastData);
       }
     });

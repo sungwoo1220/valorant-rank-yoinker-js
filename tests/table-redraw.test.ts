@@ -84,4 +84,42 @@ describe("Table redraw", () => {
     await t.display(menuData);
     expect(t.summary).toEqual(["x"]);
   });
+  it("does not redraw a newer display with an older generation", async () => {
+    const t = makeTable();
+    let release!: () => void;
+    const gate = new Promise<void>(r => (release = r));
+    let captured = -1;
+    let calls = 0;
+    t.pluginManager.exec = vi.fn(async () => {
+      if (calls++ === 0) {
+        captured = t.generation;
+        await gate;
+      }
+    });
+    const a = t.display(menuData);
+    const b = t.display(menuData2);
+    release();
+    await Promise.all([a, b]);
+    await t.requestRedraw(captured);
+    expect(t.pluginManager.exec).toHaveBeenCalledTimes(2);
+  });
+  it("redraws at most once per generation", async () => {
+    const t = makeTable();
+    await t.display(menuData);
+    const gen = t.generation;
+    await Promise.all([t.requestRedraw(gen), t.requestRedraw(gen)]);
+    expect(t.pluginManager.exec).toHaveBeenCalledTimes(2);
+  });
+  it("ignores a redraw requested from inside the redraw", async () => {
+    const t = makeTable();
+    await t.display(menuData);
+    const gen = t.generation;
+    let inner: Promise<void> | undefined;
+    t.pluginManager.exec = vi.fn(async () => {
+      inner = t.requestRedraw(gen);
+    });
+    await t.requestRedraw(gen);
+    await inner;
+    expect(t.pluginManager.exec).toHaveBeenCalledTimes(1);
+  });
 });
