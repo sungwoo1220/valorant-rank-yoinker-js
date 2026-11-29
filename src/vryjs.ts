@@ -47,10 +47,6 @@ gameDataService.gameData$
     switchMap(async data => await table.display(data)),
     tap({
       next: () => {
-        console.log(
-          TAGS.info,
-          chalk.gray`Press Ctrl+C to exit or Ctrl+R to refresh\n`,
-        );
         if (process.stdin.isTTY) {
           process.stdin.setRawMode(true);
           cliCursor.hide();

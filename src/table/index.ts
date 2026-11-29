@@ -6,6 +6,7 @@ import { match } from "ts-pattern";
 
 import { ValorantApi } from "~/api";
 import { EntityManager } from "~/entities/entity.manager";
+import { TAGS } from "~/helpers/tags";
 import { LOGGER } from "~/logger";
 import { inject } from "~/shared/dependencies";
 import { QueueName, getQueueName } from "~/shared/luts/queue.lut";
@@ -50,7 +51,45 @@ export class Table {
   rowIds: string[] = [];
   colIds: string[] = [];
 
-  async display(data: GameData) {
+  // Lines printed between the title and the table. Cleared on every draw.
+  summary: string[] = [];
+
+  #generation = 0;
+  #lastData: GameData | null = null;
+  #queue: Promise<void> = Promise.resolve();
+  #afterPrint: (() => void)[] = [];
+
+  get generation() {
+    return this.#generation;
+  }
+
+  // Draws are chained so a redraw never interleaves with a display.
+  #enqueue(run: () => Promise<void>) {
+    const result = this.#queue.then(run);
+    this.#queue = result.catch(() => {});
+    return result;
+  }
+
+  display(data: GameData) {
+    this.#generation++;
+    return this.#enqueue(() => this.#draw(data));
+  }
+
+  /** Redraws the last data, only if no newer display() was requested since `generation`. */
+  requestRedraw(generation: number) {
+    return this.#enqueue(async () => {
+      if (generation === this.#generation && this.#lastData) {
+        await this.#draw(this.#lastData);
+      }
+    });
+  }
+
+  afterPrint(fn: () => void) {
+    this.#afterPrint.push(fn);
+  }
+
+  async #draw(data: GameData) {
+    this.#lastData = data;
     this.spinner.start("Generating Table...");
     logger.info("Generating Table");
 
@@ -59,6 +98,10 @@ export class Table {
     this.#data = data;
     await this.pluginManager.exec();
     this.print();
+
+    const callbacks = this.#afterPrint;
+    this.#afterPrint = [];
+    callbacks.forEach(fn => fn());
   }
 
   private print() {
@@ -76,6 +119,7 @@ export class Table {
     }
 
     console.log(headerStr);
+    this.summary.forEach(line => console.log(line));
     console.log(tableStr);
     process.stdout.write("\n");
 
@@ -98,10 +142,17 @@ export class Table {
     }
 
     process.stdout.write("\n");
+
+    console.log(
+      TAGS.info,
+      chalk.gray`Press Ctrl+C to exit or Ctrl+R to refresh\n`,
+    );
   }
 
   private clear() {
     this.#data = null;
+    this.summary = [];
+    this.#afterPrint = [];
     this.grid.clear();
     this.headers.clear();
     this.alignments.clear();
@@ -183,7 +234,31 @@ export class Table {
     return this.#data?._state;
   }
 
+  hasTeams(): boolean {
+    return this.titleParts().showTeam;
+  }
+
   get title(): string {
+    const { t, showTeam } = this.titleParts();
+
+    // Combine Data
+    let tStr = "";
+
+    t.map && (tStr += " " + t.map);
+    t.queue && (tStr += " " + `(${t.queue})`);
+    t.server && (tStr += " " + `[${t.server}]`);
+    showTeam && (tStr += " " + t.team!);
+
+    if (tStr.length > 0) {
+      tStr = t.state + " - " + tStr.trim();
+    } else {
+      tStr = t.state!;
+    }
+
+    return tStr;
+  }
+
+  private titleParts() {
     // Collect Data
     const t: Record<string, string> = {};
 
@@ -221,26 +296,13 @@ export class Table {
       }
     }
 
-    // Combine Data
-    let tStr = "";
-
-    t.map && (tStr += " " + t.map);
-    t.queue && (tStr += " " + `(${t.queue})`);
-    t.server && (tStr += " " + `[${t.server}]`);
-
     const TEAM_QUEUE_EXCLUSIONS: QueueName[] = ["Deathmatch"];
     const TEAM_MAP_EXCLUSIONS = ["The Range"];
-    t.team &&
+    const showTeam =
+      !!t.team &&
       !TEAM_QUEUE_EXCLUSIONS.includes(t.queue as QueueName) &&
-      !TEAM_MAP_EXCLUSIONS.includes(t.map!) &&
-      (tStr += " " + t.team);
+      !TEAM_MAP_EXCLUSIONS.includes(t.map!);
 
-    if (tStr.length > 0) {
-      tStr = t.state + " - " + tStr.trim();
-    } else {
-      tStr = t.state;
-    }
-
-    return tStr;
+    return { t, showTeam };
   }
 }
