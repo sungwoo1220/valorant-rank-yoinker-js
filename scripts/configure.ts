@@ -22,6 +22,7 @@ const PLUGINS: [id: string, label: string][] = [
   ["player-peak-rank", "최고 랭크"],
   ["player-delta-rr", "RR 변화(ΔRR)"],
   ["player-headshot", "헤드샷 비율"],
+  ["team-briefing", "팀 브리핑"],
   ["player-matches", "지난 경기"],
   ["player-notes", "메모"],
   ["player-sorter", "정렬"],

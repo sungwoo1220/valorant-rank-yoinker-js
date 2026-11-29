@@ -41,6 +41,10 @@ describe("configure", () => {
     );
   });
 
+  it("default config enables team-briefing", () => {
+    expect(YAML.parse(CONFIG_FILE_CONTENT).plugins["team-briefing"]).toBe(true);
+  });
+
   it("matches PluginManager: any non-empty object is on", () => {
     expect(isOn({ enabled: false })).toBe(true);
     expect(isOn({})).toBe(false);

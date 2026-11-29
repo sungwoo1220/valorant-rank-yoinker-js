@@ -18,6 +18,7 @@ import { PlayerRRPlugin } from "./plugins/player-rr.plugin";
 import { PlayerSkinsPlugin } from "./plugins/player-skins.plugin";
 import { PlayerSorterPlugin } from "./plugins/player-sorter.plugin";
 import { PlayerWinratePlugin } from "./plugins/player-winrate.plugin";
+import { TeamBriefingPlugin } from "./plugins/team-briefing.plugin";
 import { TeamSpacerPlugin } from "./plugins/team-spacer.plugin";
 import { PluginDefinition } from "./types/plugin.interface";
 
@@ -42,6 +43,7 @@ const INBUILT_PLUGINS: PluginDefinition[] = [
   PlayerNotesPlugin,
   PlayerDeltaRRPlugin,
   PlayerHeadshotPlugin,
+  TeamBriefingPlugin,
   TeamSpacerPlugin,
 ];
 

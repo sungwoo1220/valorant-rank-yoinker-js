@@ -31,6 +31,7 @@ plugins:
   
   player-delta-rr: true
   player-headshot: false
+  team-briefing: true
 
   # Count greator than 2 not recommended at all!
   player-matches:
