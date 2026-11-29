@@ -70,10 +70,12 @@ export class BriefingStore {
             endIndex: (i + 1) * COMPETITIVE_PAGE_SIZE,
           })
           .then(r => r.Matches)
-          .catch(() => []),
+          .catch(() => undefined),
       ),
     );
-    const all = pages.flat();
+    // first page failed: later pages would skew "recent 3" and leave a gap
+    if (!pages[0]) return { roles: [], matches: [], shots: [] };
+    const all = pages.flatMap(p => p ?? []);
     const result: PlayerBriefing = {
       roles: [],
       // MapID guard: mapRecord lowercases it

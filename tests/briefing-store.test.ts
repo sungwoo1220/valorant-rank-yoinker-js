@@ -58,6 +58,13 @@ describe("BriefingStore", () => {
     await store.fetch(["P1"]);
     expect(store.get("P1")!.matches).toHaveLength(40);
   });
+  it("stores an empty briefing when the first page fails", async () => {
+    const src = fakeSource({ pages: 3, failPage: 1 });
+    const store = new BriefingStore(src);
+    await store.fetch(["P1"]);
+    expect(store.get("P1")).toEqual({ roles: [], matches: [], shots: [] });
+    expect(src.calls.details).toBe(0);
+  });
   it("skips a match whose agent is unknown", async () => {
     const store = new BriefingStore(
       fakeSource({ pages: 1, unknownAgentInMatch: 0 }),
