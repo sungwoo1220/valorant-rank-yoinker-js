@@ -5,9 +5,8 @@ import {
   createRetryInterceptor,
 } from "@tqman/axios-interceptor-suite";
 import {
+  HeadersBuilder,
   ValorantApiClient,
-  getAccessTokenHeader,
-  getEntitlementsJWTHeader,
   provideAuthViaLocalApi,
 } from "@tqman/valorant-api-client";
 import type { AxiosError } from "axios";
@@ -19,8 +18,8 @@ import { createLoggerInterceptor } from "./interceptors";
 const logger = LOGGER.API;
 
 export function modifyApiBehaviour(api: ValorantApiClient) {
-  const localAxiosInstance = api.local.axiosInstance;
-  const remoteAxiosInstance = api.remote.axiosInstance;
+  const localAxiosInstance = api.local.axios;
+  const remoteAxiosInstance = api.remote.axios;
 
   createRateLimitInterceptor(localAxiosInstance, {
     count: 10,
@@ -70,7 +69,7 @@ async function refreshTokens(api: ValorantApiClient, error: AxiosError) {
   LOGGER.API.info("Refreshed tokens");
 
   // Set for whole instance
-  api.remote.reinitialize({
+  api.remote.reinit({
     ...api.remote.options,
     accessToken,
     entitlementsToken,
@@ -78,10 +77,10 @@ async function refreshTokens(api: ValorantApiClient, error: AxiosError) {
 
   // Set for this request
   if (error.response) {
-    const authHeaders = {
-      ...getAccessTokenHeader(accessToken),
-      ...getEntitlementsJWTHeader(entitlementsToken),
-    };
+    const authHeaders = HeadersBuilder.create()
+      .accessToken(accessToken)
+      .entitlementsJWT(entitlementsToken)
+      .build();
 
     error.response.config.headers = Object.assign(
       error.response.config.headers,

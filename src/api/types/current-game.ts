@@ -1,9 +1,14 @@
 import type {
-  CurrentGameLoadoutsResponse,
-  CurrentGameMatchResponse,
-} from "@tqman/valorant-api-client/types";
+  currentGameLoadoutsEndpoint,
+  currentGameMatchEndpoint,
+} from "@tqman/valorant-api-types";
+import type { z } from "zod";
 
-export type CurrentGameMatchData = CurrentGameMatchResponse;
-export type CurrentGameLoadouts = CurrentGameLoadoutsResponse;
+export type CurrentGameMatchData = z.input<
+  (typeof currentGameMatchEndpoint.responses)["200"]
+>;
+export type CurrentGameLoadouts = z.input<
+  (typeof currentGameLoadoutsEndpoint.responses)["200"]
+>;
 export type CurrentGamePlayerLoadout =
   CurrentGameLoadouts["Loadouts"][number]["Loadout"];

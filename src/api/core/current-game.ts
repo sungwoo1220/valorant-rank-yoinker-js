@@ -1,5 +1,4 @@
 import type { AxiosCacheRequestConfig } from "@tqman/axios-interceptor-suite";
-import type { CurrentGameMatchRequestConfig } from "@tqman/valorant-api-client/types";
 
 import type { ValorantApi } from "..";
 import type { CurrentGameLoadouts, CurrentGameMatchData } from "../types";
@@ -12,7 +11,7 @@ export async function getCurrentGameMatchId(
       puuid: this.puuid,
     },
     cache: false,
-  } as CurrentGameMatchRequestConfig & AxiosCacheRequestConfig);
+  } as AxiosCacheRequestConfig);
 
   return data.MatchID;
 }

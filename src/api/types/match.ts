@@ -1,7 +1,12 @@
 import type {
-  MatchDetailsResponse,
-  MatchHistoryResponse,
-} from "@tqman/valorant-api-client/types";
+  matchDetailsEndpoint,
+  matchHistoryEndpoint,
+} from "@tqman/valorant-api-types";
+import type { z } from "zod";
 
-export type MatchDetails = MatchDetailsResponse;
-export type MatchHistory = MatchHistoryResponse;
+export type MatchDetails = z.input<
+  (typeof matchDetailsEndpoint.responses)["200"]
+>;
+export type MatchHistory = z.input<
+  (typeof matchHistoryEndpoint.responses)["200"]
+>;

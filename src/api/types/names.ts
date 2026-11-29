@@ -1,4 +1,7 @@
-import type { NameServiceResponse } from "@tqman/valorant-api-client/types";
+import type { nameServiceEndpoint } from "@tqman/valorant-api-types";
+import type { z } from "zod";
 
-export type PlayerNames = NameServiceResponse;
+export type PlayerNames = z.input<
+  (typeof nameServiceEndpoint.responses)["200"]
+>;
 export type PlayerName = PlayerNames[number];

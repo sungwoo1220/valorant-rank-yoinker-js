@@ -1,7 +1,12 @@
 import type {
-  PreGameLoadoutsResponse,
-  PreGameMatchResponse,
-} from "@tqman/valorant-api-client/types";
+  pregameLoadoutsEndpoint,
+  pregameMatchEndpoint,
+} from "@tqman/valorant-api-types";
+import type { z } from "zod";
 
-export type PreGameMatchData = PreGameMatchResponse;
-export type PreGameLoadouts = PreGameLoadoutsResponse;
+export type PreGameMatchData = z.input<
+  (typeof pregameMatchEndpoint.responses)["200"]
+>;
+export type PreGameLoadouts = z.input<
+  (typeof pregameLoadoutsEndpoint.responses)["200"]
+>;

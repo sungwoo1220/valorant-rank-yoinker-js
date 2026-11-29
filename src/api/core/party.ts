@@ -15,7 +15,7 @@ export async function getPartyData(
   this: ValorantApi,
   partyId?: string,
 ): Promise<PartyData> {
-  const { data } = await this.remote.getParty({
+  const { data } = await this.remote.getParty<PartyData>({
     data: {
       partyId: partyId ?? (await getSelfPartyId.call(this)),
     },

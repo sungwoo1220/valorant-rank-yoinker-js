@@ -2,13 +2,8 @@ import {
   LOCK_FILE_PATH,
   LOG_FILE_PATH,
   ValorantApiClient,
-  ValorantWebsocketClient,
-  VapicOptionsWithProviders,
   createValorantApiClient,
-  provideAuthViaLocalApi,
-  provideClientVersionAndRsoUserAgentViaVAPI,
-  provideLockFile,
-  useProviders,
+  presets,
 } from "@tqman/valorant-api-client";
 import chalk from "chalk";
 import ora, { type Ora } from "ora";
@@ -33,7 +28,7 @@ import { sleep } from "~/utils/promise";
 import { isValorantRunning } from "~/utils/valorant";
 
 import { modifyApiBehaviour } from "./helpers";
-import { provideLogFile } from "./providers";
+import { ValorantWebsocketClient } from "./websocket";
 
 type MergedApi = ValorantApi & { internal: ValorantApiClient };
 
@@ -44,11 +39,7 @@ const VAL_OPEN_DEBOUNCE_MS = 1000;
 const VAL_RECONNECT_DELAY_MS = 5 * 1000;
 
 // Config for authentication via local API
-const VAPIC_OPTIONS = {
-  auth: useProviders(provideClientVersionAndRsoUserAgentViaVAPI()),
-  local: useProviders(provideLockFile()),
-  remote: useProviders([provideLogFile(), provideAuthViaLocalApi()]),
-} satisfies VapicOptionsWithProviders;
+const VAPIC_OPTIONS = presets.local;
 
 const logger = LOGGER.forModule("Connection");
 
@@ -107,7 +98,7 @@ export class ValorantConnection {
     }
 
     try {
-      await this.#api.internal.reinitializeWithProviders(VAPIC_OPTIONS);
+      await this.#api.internal.reinit(VAPIC_OPTIONS);
       logger.info(`Connecting to WS on port ${this.#api.local.options.port}`);
       this.#ws.reconnect(this.#api.local.options);
     } catch {

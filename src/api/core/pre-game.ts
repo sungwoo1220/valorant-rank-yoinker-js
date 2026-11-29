@@ -1,5 +1,4 @@
 import type { AxiosCacheRequestConfig } from "@tqman/axios-interceptor-suite";
-import type { PreGameMatchRequestConfig } from "@tqman/valorant-api-client/types";
 
 import type { ValorantApi } from "..";
 import type { PreGameLoadouts, PreGameMatchData } from "../types";
@@ -18,12 +17,12 @@ export async function getPreGameMatchData(
   this: ValorantApi,
   preGameMatchId?: string,
 ): Promise<PreGameMatchData> {
-  const { data } = await this.remote.getPreGameMatch({
+  const { data } = await this.remote.getPreGameMatch<PreGameMatchData>({
     data: {
-      preGameMatchId: preGameMatchId ?? (await getPreGameMatchId.call(this)),
+      pregameMatchId: preGameMatchId ?? (await getPreGameMatchId.call(this)),
     },
     cache: false, // Don't cache because agent status changes
-  } as PreGameMatchRequestConfig & AxiosCacheRequestConfig);
+  } as AxiosCacheRequestConfig);
 
   return data;
 }
@@ -34,7 +33,7 @@ export async function getPreGameLoadouts(
 ): Promise<PreGameLoadouts> {
   const { data } = await this.remote.getPreGameLoadouts({
     data: {
-      preGameMatchId: preGameMatchId ?? (await getPreGameMatchId.call(this)),
+      pregameMatchId: preGameMatchId ?? (await getPreGameMatchId.call(this)),
     },
   });
 

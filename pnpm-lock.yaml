@@ -21,8 +21,8 @@ importers:
         specifier: ^1.0.2
         version: 1.1.0
       '@tqman/valorant-api-client':
-        specifier: ^1.6.0
-        version: 1.6.0
+        specifier: ^2.0.2
+        version: 2.0.2(typescript@5.8.2)
       '@tqman/valorant-api-types':
         specifier: ^0.8.1
         version: 0.8.1
@@ -98,6 +98,9 @@ importers:
       winston-daily-rotate-file:
         specifier: ^4.7.1
         version: 4.7.1(winston@3.17.0)
+      ws:
+        specifier: ^8.18.0
+        version: 8.18.1
       yaml:
         specifier: ^2.3.4
         version: 2.7.0
@@ -117,6 +120,9 @@ importers:
       '@types/node':
         specifier: ^20.10.7
         version: 20.17.23
+      '@types/ws':
+        specifier: ^8.18.2
+        version: 8.18.2
       '@types/yargs':
         specifier: ^17.0.32
         version: 17.0.33
@@ -143,12 +149,6 @@ importers:
         version: 4.0.16(@types/node@20.17.23)(tsx@4.19.3)(yaml@2.7.0)
 
 packages:
-
-  '@ark/schema@0.21.0':
-    resolution: {integrity: sha512-lYcE2S865F8XNId3Id7SGuVletZVqXs0jtcImX8fPGeSIxzkP43zinrkoeU3SMJB/KJUfhpNxQqBdveCyMOjYQ==}
-
-  '@ark/util@0.21.0':
-    resolution: {integrity: sha512-VeE8OJncWZ1+oKAXp+rNY7IE2AibN/GRWK/ImCqKMC6Z0IHH9LDS/5dtR4C3RvNJw1O9Sur23S93a5HLFkaU1A==}
 
   '@babel/code-frame@7.26.2':
     resolution: {integrity: sha512-RJlIHRueQgwWitWgF8OdFYGZX328Ax5BCemNGlqHfplnRT9ESi8JkFlvaVYbS+UubVY6dpv87Fs2u5M29iNFVQ==}
@@ -1288,9 +1288,10 @@ packages:
     resolution: {integrity: sha512-N9c3yL2Nm8QnF77hL0HeSi7tuNHloHiVor/o4trk5g9vsVzGiIS1RqoQTYsQ9TcyCDoGclTdE6qIA/YNUBza4g==}
     engines: {node: '>=20.0.0'}
 
-  '@tqman/valorant-api-client@1.6.0':
-    resolution: {integrity: sha512-Pb6KLLT9U1UNx1jzeeUDFkHb3yo1CB3j2/j9plVc7r3ImetqwQ3aHLKceZil/xBvmPG/vajGbTcDftam0DbHhQ==}
-    engines: {node: '>=20.0.0'}
+  '@tqman/valorant-api-client@2.0.2':
+    resolution: {integrity: sha512-wxpwvAeduhZf0kjhk/oegdDD6q8VnEL+pQRjN3goD/FIZP4S0U8uRMoouXpvds2Wi/jtvYXb1NUYx1rxY2aFFQ==}
+    peerDependencies:
+      typescript: ^5.7.3
 
   '@tqman/valorant-api-types@0.8.1':
     resolution: {integrity: sha512-XBIq/GrdK6iBx84k+GrVCKvDwoIHbfWFRSymiIMWYV85IhCQiGh0Q+1WXq9NG5xkpJdPcCnvv23gPc5gaW/fdQ==}
@@ -1328,8 +1329,8 @@ packages:
   '@types/triple-beam@1.3.5':
     resolution: {integrity: sha512-6WaYesThRMCl19iryMYP7/x2OVgCtbIVflDGFpWnb9irXI3UjYE4AzmYuiUKY1AJstGijoY+MgUszMgRxIYTYw==}
 
-  '@types/ws@8.18.1':
-    resolution: {integrity: sha512-ThVF6DCVhA8kUGy+aazFQ4kXQ7E1Ty7A3ypFOe0IcJV8O/M511G99AW24irKrW56Wt44yG9+ij8FaqoBGkuBXg==}
+  '@types/ws@8.18.2':
+    resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
 
   '@types/yargs-parser@21.0.3':
     resolution: {integrity: sha512-I4q9QU9MQv4oEOz4tAHJtNz1cwuLxn2F3xcc2iV5WdqLPpUnj30aUuxt1mAxYTG+oe8CZMV/+6rU4S4gRDzqtQ==}
@@ -1402,9 +1403,6 @@ packages:
 
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
-
-  arktype@2.0.0-rc.21:
-    resolution: {integrity: sha512-XbgxgFsONklbE1alpTQtcV/Foew39zphCXgPzx4g1o+hNMlLgPeNqtcgjC/dBwhyYqEHPlwNIk1vrKO0JFs7yg==}
 
   array-ify@1.0.0:
     resolution: {integrity: sha512-c5AMf34bKdvPhQ7tBGhqkgKNUzMr4WUs+WDtC2ZUGOUncbxKMTvqxYctiseW3+L4bA8ec+GcZ6/A/FW4m8ukng==}
@@ -2981,17 +2979,13 @@ packages:
     resolution: {integrity: sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ==}
     engines: {node: '>=8.0'}
 
-  tough-cookie@5.0.0:
-    resolution: {integrity: sha512-FRKsF7cz96xIIeMZ82ehjC3xW2E+O2+v11udrDYewUbszngYhsGa8z6YUMMzO9QJZzzyd0nGGXnML/TReX6W8Q==}
+  tough-cookie@5.1.2:
+    resolution: {integrity: sha512-FVDYdxtnj0G6Qm/DhNPSb8Ju59ULcup3tuJxkFb5K8Bv2pUXILbf0xZWU8PX8Ov19OXljbUyveOFwRMwkXzO+A==}
     engines: {node: '>=16'}
 
   triple-beam@1.4.1:
     resolution: {integrity: sha512-aZbgViZrg1QNcG+LULa7nhZpJTZSLm/mXnHXnbAbjmN5aSa0y7V+wvv6+4WaBtpISJzThKy+PIPxc1Nq1EJ9mg==}
     engines: {node: '>= 14.0.0'}
-
-  ts-extras@0.13.0:
-    resolution: {integrity: sha512-/hRadEKsjJhW4/LXxiLWG1KYEDcF4SXB7+646Btq8ySwC2DMShHApFVYld5rbuQlA+lLSGD/L67keSC/Kdczjw==}
-    engines: {node: '>=18'}
 
   ts-pattern@5.6.2:
     resolution: {integrity: sha512-d4IxJUXROL5NCa3amvMg6VQW2HVtZYmUTPfvVtO7zJWGYLJ+mry9v2OmYm+z67aniQoQ8/yFNadiEwtNS9qQiw==}
@@ -3094,9 +3088,6 @@ packages:
 
   validate-npm-package-license@3.0.4:
     resolution: {integrity: sha512-DpKm2Ui/xN7/HQKCtpZxoRWBhZ9Z0kqtygG8XCgNQ8ZlDnxuQmWhj566j8fN4Cu3/JmbhsDo7fcAJq4s9h27Ew==}
-
-  valorant-api-types@0.10.1:
-    resolution: {integrity: sha512-zo2SLWca2sEVxR3qUpY5vanSfjzdCceNxqjwYfGZhW+7j6MQNJiKrlA/pJaNKuYFINvJjeQJr3GYHru6OlKv2A==}
 
   vite@7.3.1:
     resolution: {integrity: sha512-w+N7Hifpc3gRjZ63vYBXA56dvvRlNWRczTdmCBBa+CotUzAPf5b7YMdMR/8CQoeYE5LX3W4wj6RYTgonm1b9DA==}
@@ -3288,12 +3279,6 @@ packages:
     resolution: {integrity: sha512-lY7CDW43ECgW9u1TcT3IoXHflywfVqDYze4waEz812jR/bZ8FHDsl7pFQoSZTz5N+2NqRXs8GBwnAwo3ZNxqhQ==}
 
 snapshots:
-
-  '@ark/schema@0.21.0':
-    dependencies:
-      '@ark/util': 0.21.0
-
-  '@ark/util@0.21.0': {}
 
   '@babel/code-frame@7.26.2':
     dependencies:
@@ -3822,7 +3807,7 @@ snapshots:
 
   '@libsql/isomorphic-ws@0.1.5':
     dependencies:
-      '@types/ws': 8.18.1
+      '@types/ws': 8.18.2
       ws: 8.18.1
     transitivePeerDependencies:
       - bufferutil
@@ -4045,19 +4030,16 @@ snapshots:
     transitivePeerDependencies:
       - debug
 
-  '@tqman/valorant-api-client@1.6.0':
+  '@tqman/valorant-api-client@2.0.2(typescript@5.8.2)':
     dependencies:
-      arktype: 2.0.0-rc.21
       axios: 1.8.1
-      tough-cookie: 5.0.0
-      ts-extras: 0.13.0
-      valorant-api-types: 0.10.1
-      ws: 8.18.1
+      change-case: 5.4.4
+      tough-cookie: 5.1.2
+      type-fest: 4.37.0
+      typescript: 5.8.2
       zod: 3.24.2
     transitivePeerDependencies:
-      - bufferutil
       - debug
-      - utf-8-validate
 
   '@tqman/valorant-api-types@0.8.1':
     dependencies:
@@ -4097,7 +4079,7 @@ snapshots:
 
   '@types/triple-beam@1.3.5': {}
 
-  '@types/ws@8.18.1':
+  '@types/ws@8.18.2':
     dependencies:
       '@types/node': 20.17.23
 
@@ -4174,11 +4156,6 @@ snapshots:
   ansi-styles@6.2.1: {}
 
   argparse@2.0.1: {}
-
-  arktype@2.0.0-rc.21:
-    dependencies:
-      '@ark/schema': 0.21.0
-      '@ark/util': 0.21.0
 
   array-ify@1.0.0: {}
 
@@ -5802,15 +5779,11 @@ snapshots:
     dependencies:
       is-number: 7.0.0
 
-  tough-cookie@5.0.0:
+  tough-cookie@5.1.2:
     dependencies:
       tldts: 6.1.82
 
   triple-beam@1.4.1: {}
-
-  ts-extras@0.13.0:
-    dependencies:
-      type-fest: 4.37.0
 
   ts-pattern@5.6.2: {}
 
@@ -5894,11 +5867,6 @@ snapshots:
     dependencies:
       spdx-correct: 3.2.0
       spdx-expression-parse: 3.0.1
-
-  valorant-api-types@0.10.1:
-    dependencies:
-      iso-base64: 1.0.0
-      zod: 3.24.2
 
   vite@7.3.1(@types/node@20.17.23)(tsx@4.19.3)(yaml@2.7.0):
     dependencies:

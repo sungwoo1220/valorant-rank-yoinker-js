@@ -1,7 +1,10 @@
-import type { FetchContentResponse } from "@tqman/valorant-api-client/types";
+import type { fetchContentEndpoint } from "@tqman/valorant-api-types";
+import type { z } from "zod";
 
-export type GameContent = FetchContentResponse;
-export type Seasons = FetchContentResponse["Seasons"];
+export type GameContent = z.input<
+  (typeof fetchContentEndpoint.responses)["200"]
+>;
+export type Seasons = GameContent["Seasons"];
 export type Season = Seasons[number];
 
 export type Act = Season & { Type: "act" };
