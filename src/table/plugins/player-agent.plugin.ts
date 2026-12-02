@@ -11,6 +11,7 @@ import { tryCatch } from "~/utils/promise";
 
 import { EMPTY_STRING } from "../helpers/string";
 import { definePlugin } from "../types/plugin.interface";
+import { TIER_DIVISION_COLOR_LUT } from "./player-rank.plugin";
 
 export const UNKNOWN_AGENT = "Unknown";
 
@@ -90,6 +91,7 @@ export const agentColorLUT: Record<string, RGBTuple> = {
   tejo: [255, 183, 97],
   veto: [30, 60, 90],
   waylay: [130, 195, 235],
+  hush: TIER_DIVISION_COLOR_LUT.Diamond!,
 };
 
 export function formatAgent(opts: {
