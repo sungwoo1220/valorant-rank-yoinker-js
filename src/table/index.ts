@@ -299,8 +299,9 @@ export class Table {
         p => p.puuid === this.api.puuid,
       );
 
-      if (presence) {
-        t.queue = getQueueName(presence.private.queueId);
+      const queueId = this.api.helpers.getPresenceQueueId(presence?.private);
+      if (queueId) {
+        t.queue = getQueueName(queueId);
       }
       const team = this.data.match.data.Players.find(
         p => p.Subject === this.api.puuid,

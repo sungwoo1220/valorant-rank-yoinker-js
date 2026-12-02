@@ -41,7 +41,7 @@ export const NotesEntity = definePlayerEntity({
         const presence = presenceService.snapshot.find(
           p => p.puuid === api.puuid,
         );
-        const queueId = presence?.private.queueId;
+        const queueId = api.helpers.getPresenceQueueId(presence?.private);
 
         const selfTeamID = data.match.data.Players.find(
           player => player.Subject === api.puuid,

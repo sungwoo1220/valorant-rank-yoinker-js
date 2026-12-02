@@ -14,7 +14,7 @@ import type {
 } from "../types";
 
 type PresencePrivate = Presence["private"] & {
-  matchPresenceData?: { sessionLoopState?: string } | null;
+  matchPresenceData?: { sessionLoopState?: string; queueId?: string } | null;
   partyPresenceData?: { partyOwnerSessionLoopState?: string } | null;
   partyOwnerSessionLoopState?: string;
   queueId?: string | null;
@@ -64,6 +64,14 @@ export function getSelfPresence<
   return presences.find(presence => presence.puuid === this.puuid)!;
 }
 
+/** Riot moved `queueId` into `matchPresenceData`; older clients keep it at the top level. */
+export function getPresenceQueueId(
+  privateData: Presence["private"] | undefined,
+): string | undefined {
+  const p = privateData as PresencePrivate | undefined;
+  return p?.queueId || p?.matchPresenceData?.queueId || undefined;
+}
+
 function resolveSessionLoopState(privateData: PresencePrivate | undefined) {
   if (!privateData) return undefined;
 
@@ -86,7 +94,7 @@ function resolveSessionLoopState(privateData: PresencePrivate | undefined) {
     return "INGAME";
   }
 
-  if (privateData.queueId) {
+  if (getPresenceQueueId(privateData)) {
     return "PREGAME";
   }
 
