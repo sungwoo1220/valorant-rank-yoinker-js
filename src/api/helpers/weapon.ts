@@ -1,4 +1,4 @@
-import { ValorantApi } from "..";
+import type { ValorantApi } from "..";
 import { Weapon } from "../types";
 
 /**

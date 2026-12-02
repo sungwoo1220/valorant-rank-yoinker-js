@@ -13,7 +13,7 @@ import { join } from "path";
 
 import { CACHE_DIR } from "~/shared/constants";
 
-import { ValorantApi } from "..";
+import type { ValorantApi } from "..";
 import { GameContent } from "../types";
 
 const CACHE_FILENAME = "content.json";

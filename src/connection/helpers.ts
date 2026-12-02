@@ -9,13 +9,27 @@ import {
   ValorantApiClient,
   provideAuthViaLocalApi,
 } from "@tqman/valorant-api-client";
-import type { AxiosError } from "axios";
+import type { AxiosError, AxiosInstance } from "axios";
 
 import { LOGGER } from "~/logger";
 
 import { createLoggerInterceptor } from "./interceptors";
 
 const logger = LOGGER.API;
+
+/**
+ * Cache hits never reach the network, so they must not take a rate-limit slot.
+ * Request interceptors run in reverse registration order: register this after
+ * the rate limiter and before the cache so it sees the cache's adapter swap.
+ */
+export function bypassRateLimitOnCacheHit(axiosInstance: AxiosInstance) {
+  return axiosInstance.interceptors.request.use(config => {
+    if (typeof config.adapter === "function") {
+      (config as { bypassRateLimit?: boolean }).bypassRateLimit = true;
+    }
+    return config;
+  });
+}
 
 export function modifyApiBehaviour(api: ValorantApiClient) {
   const localAxiosInstance = api.local.axios;
@@ -30,6 +44,9 @@ export function modifyApiBehaviour(api: ValorantApiClient) {
     count: 2,
     interval: 0.5 * 1000,
   });
+
+  bypassRateLimitOnCacheHit(localAxiosInstance);
+  bypassRateLimitOnCacheHit(remoteAxiosInstance);
 
   createCacheInterceptor(localAxiosInstance);
   createCacheInterceptor(remoteAxiosInstance);

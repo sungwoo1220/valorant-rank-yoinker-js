@@ -13,6 +13,9 @@ export async function getMatchHistory(
   return data;
 }
 
+// Concurrent callers share one request; cache:false below disables axios' own dedupe.
+const inflight = new WeakMap<object, Map<string, Promise<MatchDetails>>>();
+
 export async function getMatchDetails(
   this: ValorantApi,
   matchId: string,
@@ -22,12 +25,25 @@ export async function getMatchDetails(
     return cached;
   }
 
-  const { data } = await this.remote.axios.get<MatchDetails>(
-    `${this.remote.getServerUrl("pd")}/match-details/v1/matches/${matchId}`,
-    { cache: false } as AxiosCacheRequestConfig,
-  );
+  let pending = inflight.get(this.matches);
+  if (!pending) inflight.set(this.matches, (pending = new Map()));
 
-  this.matches.set(matchId, data);
+  let request = pending.get(matchId);
+  if (!request) {
+    const map = pending;
+    request = this.remote.axios
+      .get<MatchDetails>(
+        `${this.remote.getServerUrl("pd")}/match-details/v1/matches/${matchId}`,
+        { cache: false } as AxiosCacheRequestConfig,
+      )
+      .then(({ data }) => {
+        this.matches.set(matchId, data);
+        return data;
+      })
+      // Settled either way: a failure is passed on but never remembered.
+      .finally(() => map.delete(matchId));
+    map.set(matchId, request);
+  }
 
-  return data;
+  return request;
 }

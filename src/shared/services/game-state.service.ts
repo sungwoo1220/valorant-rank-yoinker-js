@@ -6,6 +6,7 @@ import {
   firstValueFrom,
   map,
   merge,
+  share,
   shareReplay,
   tap,
 } from "rxjs";
@@ -38,6 +39,8 @@ export class GameStateService {
       map(p => this.api.helpers.getGameState(p)),
       distinctUntilChanged(),
       tap(gs => this.gameState$.next(gs)),
+      // Two subscribers below must not each run the tap (double emission).
+      share(),
     );
 
     firstValueFrom(updater$.pipe(delay(2000))).then(() => {
